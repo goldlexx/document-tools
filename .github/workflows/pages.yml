@@ -7,7 +7,7 @@ on:
         description: Full commit SHA from goldlexx/image-tools
         required: true
         type: string
-        default: a52c0d3810205e82006952a0ec0219925b266057
+        default: 4be6f79f62d0ae9fd3aaf2891fc3e2059a185604
 
 permissions: {}
 
@@ -26,7 +26,7 @@ jobs:
       IMAGE_TOOLS_DIRECTION: documents
       IMAGE_TOOLS_BASE: /
       SITE_ORIGIN: https://docs.goldlexx.ru
-      IMAGE_TOOLS_READY_DIRECTIONS: ''
+      IMAGE_TOOLS_READY_DIRECTIONS: photo,documents
     steps:
       - name: Validate source SHA
         shell: bash
