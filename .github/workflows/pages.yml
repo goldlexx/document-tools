@@ -7,7 +7,7 @@ on:
         description: Full commit SHA from goldlexx/image-tools
         required: true
         type: string
-        default: 4be6f79f62d0ae9fd3aaf2891fc3e2059a185604
+        default: 6269e4a13b7ca4fca3a4687adddc7c1b3fbcc852
 
 permissions: {}
 
