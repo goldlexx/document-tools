@@ -10,7 +10,7 @@ on:
         description: Full commit SHA from goldlexx/goldlexx-tools
         required: true
         type: string
-        default: 08e826779543da068389f12c085895f969421334
+        default: 1f27c8234e79716e191e70a8e359268340b27b02
 
 permissions: {}
 
@@ -25,11 +25,11 @@ jobs:
       contents: read
       pages: read
     env:
-      SOURCE_SHA: ${{ inputs.source_sha || '08e826779543da068389f12c085895f969421334' }}
+      SOURCE_SHA: ${{ inputs.source_sha || '1f27c8234e79716e191e70a8e359268340b27b02' }}
       IMAGE_TOOLS_DIRECTION: documents
       IMAGE_TOOLS_BASE: /
       SITE_ORIGIN: https://docs.goldlexx.ru
-      IMAGE_TOOLS_READY_DIRECTIONS: photo,documents
+      IMAGE_TOOLS_READY_DIRECTIONS: photo,documents,audio
     steps:
       - name: Validate source SHA
         shell: bash
