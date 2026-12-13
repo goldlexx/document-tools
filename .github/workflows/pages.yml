@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       source_sha:
-        description: Full commit SHA from goldlexx/image-tools
+        description: Full commit SHA from goldlexx/goldlexx-tools
         required: true
         type: string
         default: 08e826779543da068389f12c085895f969421334
@@ -55,7 +55,7 @@ jobs:
 
       - uses: actions/checkout@v6
         with:
-          repository: goldlexx/image-tools
+          repository: goldlexx/goldlexx-tools
           ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
 
