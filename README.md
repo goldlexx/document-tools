@@ -5,22 +5,22 @@
 **Репозиторий конфигурации GitHub Actions для сборки и публикации DOCUMENTS из основного проекта Goldlexx Tools.**
 
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-Deployment-2088FF?logo=githubactions&logoColor=white)
-![Source](https://img.shields.io/badge/Source-goldlexx%2Fimage--tools-181717?logo=github)
+![Source](https://img.shields.io/badge/Source-goldlexx%2Fgoldlexx--tools-181717?logo=github)
 
-[DOCUMENTS](https://docs.goldlexx.ru/) · [Основной исходный код](https://github.com/goldlexx/image-tools)
+[DOCUMENTS](https://docs.goldlexx.ru/) · [Основной исходный код](https://github.com/goldlexx/goldlexx-tools)
 
 </div>
 
 ## Назначение
 
-Репозиторий содержит workflow публикации документного направления Goldlexx Tools. Исходный код интерфейса, PDF-операций, движков и тестов находится в [goldlexx/image-tools](https://github.com/goldlexx/image-tools).
+Репозиторий содержит workflow публикации документного направления Goldlexx Tools. Исходный код интерфейса, PDF-операций, движков и тестов находится в [goldlexx/goldlexx-tools](https://github.com/goldlexx/goldlexx-tools).
 
 Публикационный процесс собирает отдельный артефакт DOCUMENTS и размещает его на домене [docs.goldlexx.ru](https://docs.goldlexx.ru/).
 
 ## Как работает публикация
 
 1. Запуск workflow через **Actions → Deploy DOCUMENTS to GitHub Pages**.
-2. Передача полного 40-символьного SHA исходного коммита из `goldlexx/image-tools`.
+2. Передача полного 40-символьного SHA исходного коммита из `goldlexx/goldlexx-tools`.
 3. Проверка формата SHA и совпадения checkout-коммита.
 4. Проверка origin `https://docs.goldlexx.ru` и корневого base path GitHub Pages.
 5. Установка Node.js 24 и зависимостей исходного проекта.
@@ -32,7 +32,7 @@ Workflow находится в [`.github/workflows/pages.yml`](.github/workflows
 ## Важные ограничения
 
 - В этом репозитории нет исходников приложения.
-- Изменения функций и интерфейса вносятся в `goldlexx/image-tools`.
+- Изменения функций и интерфейса вносятся в `goldlexx/goldlexx-tools`.
 - Для публикации указывается конкретный commit SHA после проверки CI.
 - Workflow проверяет соответствие домена и корневого пути GitHub Pages.
 - Секреты и пользовательские PDF в репозиторий не помещаются.
