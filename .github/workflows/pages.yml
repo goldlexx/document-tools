@@ -147,13 +147,13 @@ jobs:
 
           fetch /documents/pdf-merge/ merge-ru.html
           grep -Fq 'rel="canonical" href="https://docs.goldlexx.ru/documents/pdf-merge/"' "$root/merge-ru.html"
-          grep -Fq 'id="doc-file-input"' "$root/merge-ru.html"
+          grep -Fq 'id="document-workspace" data-document-tool="pdf-merge"' "$root/merge-ru.html"
           ! grep -Fq 'Загрузка рабочей области' "$root/merge-ru.html"
           ! grep -Fq 'Loading workspace' "$root/merge-ru.html"
 
           fetch /en/documents/pdf-merge/ merge-en.html
           grep -Fq 'rel="canonical" href="https://docs.goldlexx.ru/en/documents/pdf-merge/"' "$root/merge-en.html"
-          grep -Fq 'id="doc-file-input"' "$root/merge-en.html"
+          grep -Fq 'id="document-workspace" data-document-tool="pdf-merge"' "$root/merge-en.html"
 
           fetch /sitemap.xml sitemap.xml
           grep -Fq 'https://docs.goldlexx.ru/documents/pdf-merge/' "$root/sitemap.xml"
