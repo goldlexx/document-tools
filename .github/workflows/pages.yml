@@ -10,7 +10,7 @@ on:
         description: Full commit SHA from goldlexx/goldlexx-tools
         required: true
         type: string
-        default: 1f27c8234e79716e191e70a8e359268340b27b02
+        default: 465dccfb9eb11930df9a2d212f8bcbfc155daad4
 
 permissions: {}
 
@@ -25,7 +25,7 @@ jobs:
       contents: read
       pages: read
     env:
-      SOURCE_SHA: ${{ inputs.source_sha || '1f27c8234e79716e191e70a8e359268340b27b02' }}
+      SOURCE_SHA: ${{ inputs.source_sha || '465dccfb9eb11930df9a2d212f8bcbfc155daad4' }}
       IMAGE_TOOLS_DIRECTION: documents
       IMAGE_TOOLS_BASE: /
       SITE_ORIGIN: https://docs.goldlexx.ru
@@ -38,6 +38,24 @@ jobs:
             echo "::error::source_sha must be a full lowercase Git SHA."
             exit 1
           fi
+
+      - name: Require successful source CI and fast feedback
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ env.SOURCE_SHA }}
+        run: |
+          set -euo pipefail
+          for workflow in ci.yml fast-feedback.yml; do
+            response="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 \
+              -H 'Accept: application/vnd.github+json' \
+              "https://api.github.com/repos/goldlexx/goldlexx-tools/actions/workflows/$workflow/runs?branch=main&event=push&head_sha=$SOURCE_SHA&per_page=10")"
+            state="$(jq -r --arg sha "$SOURCE_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .event == "push")][0] | .conclusion // .status // "missing"' <<< "$response")"
+            if [[ "$state" != "success" ]]; then
+              echo "::error::$workflow for $SOURCE_SHA must pass before DOCUMENTS deploy (state: $state)."
+              exit 1
+            fi
+            echo "Verified $workflow for $SOURCE_SHA."
+          done
 
       - uses: actions/configure-pages@v5
         id: pages
@@ -98,3 +116,53 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+  
+  verify-production:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SOURCE_SHA: ${{ inputs.source_sha || '465dccfb9eb11930df9a2d212f8bcbfc155daad4' }}
+    steps:
+      - name: Verify deployed DOCUMENTS routes, SEO and exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/docs-production"
+          mkdir -p "$root"
+          fetch() {
+            local path="$1"
+            local file="$2"
+            curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 30 \
+              "https://docs.goldlexx.ru$path" --output "$root/$file"
+            echo "PASS $path"
+          }
+          fetch / index-ru.html
+          grep -Fq '<html lang="ru"' "$root/index-ru.html"
+          grep -Fq 'rel="canonical" href="https://docs.goldlexx.ru/"' "$root/index-ru.html"
+
+          fetch /en/ index-en.html
+          grep -Fq '<html lang="en"' "$root/index-en.html"
+          grep -Fq 'rel="canonical" href="https://docs.goldlexx.ru/en/"' "$root/index-en.html"
+
+          fetch /documents/pdf-merge/ merge-ru.html
+          grep -Fq 'rel="canonical" href="https://docs.goldlexx.ru/documents/pdf-merge/"' "$root/merge-ru.html"
+          grep -Fq 'id="doc-file-input"' "$root/merge-ru.html"
+          ! grep -Fq 'Загрузка рабочей области' "$root/merge-ru.html"
+          ! grep -Fq 'Loading workspace' "$root/merge-ru.html"
+
+          fetch /en/documents/pdf-merge/ merge-en.html
+          grep -Fq 'rel="canonical" href="https://docs.goldlexx.ru/en/documents/pdf-merge/"' "$root/merge-en.html"
+          grep -Fq 'id="doc-file-input"' "$root/merge-en.html"
+
+          fetch /sitemap.xml sitemap.xml
+          grep -Fq 'https://docs.goldlexx.ru/documents/pdf-merge/' "$root/sitemap.xml"
+          grep -Fq 'https://docs.goldlexx.ru/en/documents/pdf-merge/' "$root/sitemap.xml"
+
+          fetch /robots.txt robots.txt
+          grep -Fq 'Sitemap: https://docs.goldlexx.ru/sitemap.xml' "$root/robots.txt"
+
+          fetch /sw.js sw.js
+          fetch /build-info.json build-info.json
+          grep -Fq "$SOURCE_SHA" "$root/build-info.json"
+          echo "DOCUMENTS production verification passed for source $SOURCE_SHA."

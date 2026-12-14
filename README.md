@@ -21,11 +21,12 @@
 
 1. Запуск workflow через **Actions → Deploy DOCUMENTS to GitHub Pages**.
 2. Передача полного 40-символьного SHA исходного коммита из `goldlexx/goldlexx-tools`.
-3. Проверка формата SHA и совпадения checkout-коммита.
-4. Проверка origin `https://docs.goldlexx.ru` и корневого base path GitHub Pages.
+3. Проверка формата SHA и обязательный контроль успешных `CI` и `Fast feedback` на этом же коммите.
+4. Проверка совпадения checkout-коммита, origin `https://docs.goldlexx.ru` и корневого base path GitHub Pages.
 5. Установка Node.js 24 и зависимостей исходного проекта.
 6. Сборка направления DOCUMENTS и подготовка лицензионных материалов.
 7. Проверка release-артефакта и публикация через GitHub Pages.
+8. Постпубликационная проверка RU/EN, PDF-инструмента, canonical, sitemap, robots.txt, Service Worker и точного source SHA.
 
 Workflow находится в [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
@@ -40,3 +41,9 @@ Workflow находится в [`.github/workflows/pages.yml`](.github/workflows
 ## Статус
 
 DOCUMENTS публикуется на отдельном домене, но использует ту же проверенную кодовую базу, что и основной портал и PHOTO.
+
+Последний подготовленный источник: `465dccfb9eb11930df9a2d212f8bcbfc155daad4`.
+- [CI исходного коммита](https://github.com/goldlexx/goldlexx-tools/actions/runs/49312007109) — PASS.
+- [Fast feedback исходного коммита](https://github.com/goldlexx/goldlexx-tools/actions/runs/49312007112) — PASS.
+- Перед каждым deployment workflow повторно проверяет оба результата для переданного SHA.
+- После публикации отдельный job проверяет ключевые публичные маршруты и соответствие build-info точному SHA.
