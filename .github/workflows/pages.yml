@@ -10,7 +10,7 @@ on:
         description: Full commit SHA from goldlexx/goldlexx-tools
         required: true
         type: string
-        default: 8991575783696262f73cbf8c84b8b461583c7e45
+        default: 1cadb18f2c8b7fa3552958e903da14e7ab8ca375
 
 permissions: {}
 
@@ -21,15 +21,16 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     permissions:
       contents: read
       pages: read
     env:
-      SOURCE_SHA: ${{ inputs.source_sha || '8991575783696262f73cbf8c84b8b461583c7e45' }}
+      SOURCE_SHA: ${{ inputs.source_sha || '1cadb18f2c8b7fa3552958e903da14e7ab8ca375' }}
       IMAGE_TOOLS_DIRECTION: documents
       IMAGE_TOOLS_BASE: /
       SITE_ORIGIN: https://docs.goldlexx.ru
-      IMAGE_TOOLS_READY_DIRECTIONS: photo,documents,audio
+      IMAGE_TOOLS_READY_DIRECTIONS: photo,documents,audio,video
     steps:
       - name: Validate source SHA
         shell: bash
@@ -39,24 +40,32 @@ jobs:
             exit 1
           fi
 
-      - name: Require successful source CI and fast feedback
-        shell: bash
+      - name: Require accepted source and successful main checks
         env:
-          SOURCE_SHA: ${{ env.SOURCE_SHA }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
           set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          # The source repository is public; use the authenticated API for rate limits.
+          deadline=$((SECONDS + 4500))
           for workflow in ci.yml fast-feedback.yml; do
-            response="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 \
-              -H 'Accept: application/vnd.github+json' \
-              "https://api.github.com/repos/goldlexx/goldlexx-tools/actions/workflows/$workflow/runs?branch=main&event=push&head_sha=$SOURCE_SHA&per_page=10")"
-            state="$(jq -r --arg sha "$SOURCE_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .event == "push")][0] | .conclusion // .status // "missing"' <<< "$response")"
-            if [[ "$state" != "success" ]]; then
-              echo "::error::$workflow for $SOURCE_SHA must pass before DOCUMENTS deploy (state: $state)."
-              exit 1
-            fi
-            echo "Verified $workflow for $SOURCE_SHA."
+            while true; do
+              response="$(curl --fail --silent --show-error --retry 3 \
+                -H 'Accept: application/vnd.github+json' \
+                -H "Authorization: Bearer $GH_TOKEN" \
+                "https://api.github.com/repos/goldlexx/goldlexx-tools/actions/workflows/$workflow/runs?branch=main&event=push&head_sha=$SOURCE_SHA&per_page=5")"
+              state="$(jq -r '.workflow_runs[0].conclusion // .workflow_runs[0].status // "missing"' <<< "$response")"
+              case "$state" in
+                success) echo "PASS $workflow $SOURCE_SHA"; break ;;
+                failure|cancelled|timed_out|action_required|startup_failure|stale|neutral|skipped)
+                  echo "::error::$workflow did not pass: $state"; exit 1 ;;
+              esac
+              if (( SECONDS >= deadline )); then echo "::error::Source CI wait expired"; exit 1; fi
+              echo "Waiting for $workflow: $state"
+              sleep 30
+            done
           done
-
       - uses: actions/configure-pages@v5
         id: pages
 
@@ -122,7 +131,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
-      SOURCE_SHA: ${{ inputs.source_sha || '8991575783696262f73cbf8c84b8b461583c7e45' }}
+      SOURCE_SHA: ${{ inputs.source_sha || '1cadb18f2c8b7fa3552958e903da14e7ab8ca375' }}
     steps:
       - name: Verify deployed DOCUMENTS routes, SEO and exact source
         shell: bash
@@ -142,6 +151,10 @@ jobs:
           grep -Fq 'rel="canonical" href="https://docs.goldlexx.ru/"' "$root/index-ru.html"
 
           fetch /en/ index-en.html
+          grep -Fq 'id="section-video" href="https://video.goldlexx.ru/"' "$root/index-ru.html"
+          grep -Fq 'id="section-video" href="https://video.goldlexx.ru/en/"' "$root/index-en.html"
+          grep -Fq 'class="footer-link" href="https://video.goldlexx.ru/"' "$root/index-ru.html"
+          grep -Fq 'class="footer-link" href="https://video.goldlexx.ru/en/"' "$root/index-en.html"
           grep -Fq '<html lang="en"' "$root/index-en.html"
           grep -Fq 'rel="canonical" href="https://docs.goldlexx.ru/en/"' "$root/index-en.html"
 
