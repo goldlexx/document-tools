@@ -10,7 +10,7 @@ on:
         description: Full commit SHA from goldlexx/goldlexx-tools
         required: true
         type: string
-        default: 465dccfb9eb11930df9a2d212f8bcbfc155daad4
+        default: 8991575783696262f73cbf8c84b8b461583c7e45
 
 permissions: {}
 
@@ -25,7 +25,7 @@ jobs:
       contents: read
       pages: read
     env:
-      SOURCE_SHA: ${{ inputs.source_sha || '465dccfb9eb11930df9a2d212f8bcbfc155daad4' }}
+      SOURCE_SHA: ${{ inputs.source_sha || '8991575783696262f73cbf8c84b8b461583c7e45' }}
       IMAGE_TOOLS_DIRECTION: documents
       IMAGE_TOOLS_BASE: /
       SITE_ORIGIN: https://docs.goldlexx.ru
@@ -122,7 +122,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
-      SOURCE_SHA: ${{ inputs.source_sha || '465dccfb9eb11930df9a2d212f8bcbfc155daad4' }}
+      SOURCE_SHA: ${{ inputs.source_sha || '8991575783696262f73cbf8c84b8b461583c7e45' }}
     steps:
       - name: Verify deployed DOCUMENTS routes, SEO and exact source
         shell: bash
