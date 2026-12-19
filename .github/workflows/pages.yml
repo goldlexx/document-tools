@@ -109,6 +109,20 @@ jobs:
           printf 'Source SHA: `%s`\n\nArtifact: `%s` (%s bytes uncompressed)\n' "$SOURCE_SHA" "$artifact" "$bytes" >> "$GITHUB_STEP_SUMMARY"
           printf 'ARTIFACT_BYTES=%s\n' "$bytes"
 
+      - name: Include exact site ownership proof files
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist-documents
+          test ! -e 'google0189880190f5cf63.html'
+          test ! -L 'google0189880190f5cf63.html'
+          printf '%s' 'Z29vZ2xlLXNpdGUtdmVyaWZpY2F0aW9uOiBnb29nbGUwMTg5ODgwMTkwZjVjZjYzLmh0bWw=' | base64 --decode > 'google0189880190f5cf63.html'
+          printf '%s  %s\n' 'f84e7346ff337de7b439b529ae0730f473b6a04f1f3e4d87859a10e7e8e26917' 'google0189880190f5cf63.html' | sha256sum --check -
+          test ! -e 'yandex_6695e611cbbfa9ee.html'
+          test ! -L 'yandex_6695e611cbbfa9ee.html'
+          printf '%s' 'PGh0bWw+CiAgICA8aGVhZD4KICAgICAgICA8bWV0YSBodHRwLWVxdWl2PSJDb250ZW50LVR5cGUiIGNvbnRlbnQ9InRleHQvaHRtbDsgY2hhcnNldD1VVEYtOCI+CiAgICA8L2hlYWQ+CiAgICA8Ym9keT5WZXJpZmljYXRpb246IDY2OTVlNjExY2JiZmE5ZWU8L2JvZHk+CjwvaHRtbD4=' | base64 --decode > 'yandex_6695e611cbbfa9ee.html'
+          printf '%s  %s\n' 'fdef53bba1c2a26986c027fe1b2ba3743a3472e92b1e309d9c553a353af5a361' 'yandex_6695e611cbbfa9ee.html' | sha256sum --check -
+
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist-documents
