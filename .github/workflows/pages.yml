@@ -10,7 +10,6 @@ on:
         description: Full commit SHA from goldlexx/goldlexx-tools
         required: true
         type: string
-        default: 1cadb18f2c8b7fa3552958e903da14e7ab8ca375
 
 permissions: {}
 
@@ -20,13 +19,14 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
       contents: read
       pages: read
     env:
-      SOURCE_SHA: ${{ inputs.source_sha || '1cadb18f2c8b7fa3552958e903da14e7ab8ca375' }}
+      SOURCE_SHA: ${{ github.event_name == 'push' && '2e0817e2af4ed0fc23725a3d01b13596121d4eee' || inputs.source_sha }}
       IMAGE_TOOLS_DIRECTION: documents
       IMAGE_TOOLS_BASE: /
       SITE_ORIGIN: https://docs.goldlexx.ru
@@ -131,7 +131,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
-      SOURCE_SHA: ${{ inputs.source_sha || '1cadb18f2c8b7fa3552958e903da14e7ab8ca375' }}
+      SOURCE_SHA: ${{ github.event_name == 'push' && '2e0817e2af4ed0fc23725a3d01b13596121d4eee' || inputs.source_sha }}
     steps:
       - name: Verify deployed DOCUMENTS routes, SEO and exact source
         shell: bash
